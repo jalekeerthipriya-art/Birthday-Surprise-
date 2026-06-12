@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Segoe UI', sans-serif; color: white; }
+        .container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1; }
+        video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+        .question-box { background: rgba(255, 255, 255, 0.9); color: #333; padding: 20px; border-radius: 15px; text-align: center; z-index: 2; width: 80%; margin-top: 250px; }
+        #birthday-main { background: #0a0a0a; text-align: center; z-index: 2; }
+        .envelopes { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin: 20px 0; }
+        .env-emoji { font-size: 50px; cursor: pointer; transition: transform 0.3s; }
+        .env-emoji:hover { transform: scale(1.2); }
+        #heart-btn { font-size: 60px; cursor: pointer; animation: beat 1s infinite; }
+        @keyframes beat { 0% { transform: scale(1); } 50% { transform: scale(1.2); } }
+        #letter-page { background: #fff5f5; color: #d63384; padding: 30px; text-align: center; z-index: 3; }
+        .letter-box { width: 90%; font-size: 1.5rem; font-family: cursive; }
+        #gallery-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index: 10; display:flex; justify-content:center; align-items:center; }
+        .hidden { display: none !important; }
+        button { padding: 10px 25px; background: #ffadad; border: none; border-radius: 5px; cursor: pointer; margin: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop><source src="song.mp3" type="audio/mpeg"></audio>
+
+    <div id="timer-container" class="container"><h1>Not Yet!</h1><h1 id="seconds">05</h1></div>
+    
+    <div id="password-container" class="container hidden">
+        <img src="jerry.png" width="150">
+        <h2>Unlock Surprise</h2>
+        <input type="password" id="passInput" placeholder="Enter Password">
+        <p id="hint-text" style="color: yellow; margin-top: 10px;"></p>
+        <button onclick="checkPassword()">SUBMIT</button>
+    </div>
+
+    <div id="cake-container" class="container hidden">
+        <video id="cakeVideo" src="cake.mp4" playsinline muted loop></video>
+        <div class="question-box">
+            <p>Can we both celebrate your birthday?</p>
+            <button onclick="showCelebration()">Yes</button>
+            <button id="noBtn" onmouseover="moveNo()" style="position: absolute;">No</button>
+        </div>
+    </div>
+
+    <div id="celebration-container" class="container hidden"><video id="celeVideo" src="celebration.mp4" playsinline muted></video></div>
+
+    <div id="birthday-main" class="container hidden">
+        <h1>Happy Birthday Dear Tom</h1>
+        <p>Tap the envelopes for memories!</p>
+        <div class="envelopes">
+            <span class="env-emoji" onclick="showGallery(0)">💌</span>
+            <span class="env-emoji" onclick="showGallery(1)">💌</span>
+            <span class="env-emoji" onclick="showGallery(2)">💌</span>
+            <span class="env-emoji" onclick="showGallery(3)">💌</span>
+        </div>
+        <div style="margin-top: 10px;">
+            <div id="heart-btn" onclick="showLetter()">💝</div>
+            <p style="margin-top: 5px; font-weight: bold; color: #ffadad;">A LETTER JUST FOR YOU 💕</p>
+        </div>
+    </div>
+
+    <div id="gallery-overlay" class="container hidden">
+        <div class="letter-box" style="background:white; padding:20px; border-radius:20px; color:#333; text-align:center;">
+            <img id="gallery-img" src="" style="width:100%; border-radius:15px;">
+            <p id="gallery-text" style="font-size:1.2rem; margin:10px 0;"></p>
+            <p onclick="document.getElementById('gallery-overlay').classList.add('hidden')" style="cursor:pointer; color:gray; text-decoration:underline;">Close ✕</p>
+        </div>
+    </div>
+
+    <div id="letter-page" class="container hidden">
+        <div class="letter-box">
+            <p id="typewriter-text"></p>
+            <button onclick="closeLetter()">Close 💕</button>
+        </div>
+    </div>
+
+    <script>
+        let attempts = 0;
+        let multiBlast, pinkBlast;
+        const memories = [{img: '1.png', text: 'Once a fav photo😽💖🧿'}, {img: '2.png', text: '🙃😻❤️‍🔥'}, {img: '3.png', text: '😇🥳💕'}, {img: '4.png', text: 'Now fav photo ❤️🫠🫂🧿'}];
+
+        function triggerMultiColorBlast() {
+            multiBlast = setInterval(() => {
+                confetti({ particleCount: 30, spread: 100, origin: { x: Math.random(), y: 0.5 }, 
+                shapes: ['circle', 'diamond'], scalar: 1.0 });
+            }, 500);
+        }
+
+        function triggerPinkRedBlast() {
+            pinkBlast = setInterval(() => {
+                confetti({ particleCount: 30, spread: 100, origin: { x: Math.random(), y: 0.5 },
+                colors: ['#FF0000', '#FFC0CB', '#FF69B4'],
+                shapes: ['circle', 'diamond'], scalar: 1.2 });
+            }, 500);
+        }
+
+        function checkPassword() {
+            if (document.getElementById('passInput').value === "tution") {
+                document.getElementById('password-container').classList.add('hidden'
+                document.getElementById('cake-container').classList.remove('hidden');
+                document.getElementById('cakeVideo').play();
+                document.getElementById('bgMusic').play();
+            } else {
+                attempts++;
+                if (attempts >= 2) document.getElementById('hint-text').innerText = "Hint: The place where we met first time";
+                alert("Wrong password!");
+            }
+        }
+
+        function showGallery(index) {
+            document.getElementById('gallery-img').src = memories[index].img;
+            document.getElementById('gallery-text').innerText = memories[index].text;
+            document.getElementById('gallery-overlay').classList.remove('hidden');
+        }
+
+        function showLetter() {
+            document.getElementById('birthday-main').classList.add('hidden');
+            clearInterval(multiBlast); // Main page blast off
+            document.getElementById('letter-page').classList.remove('hidden');
+            triggerPinkRedBlast(); 
+            const text = "Dear Annaya..❤️
+               Wish You Many More Happy Returns Of The Dayyyyyyyyyyyyyyy Annayaa...... 🎂🥳🥳 🎉🫂✨💖💖💞💞💓🧿.
+     May all your dreams come true 💚. I know whatever u dream u achieve it😇. Always be happy never ever be sad 💯. Health ni Jagratta ga chusukoo. Ni voice vini 2 months paina ayindhi🥺 but I am not expecting anything from u even calls and msgs too. Nenu ninnu chala miss avuthunaa I just want to hold u and cry 🫂😭 but I know that I don't deserve as to be your sister but still... 😭.E madhya manaki theliyakundane mana madhya dooram perigindhi anukuntunaa I think so this may be increased further. Nak theliyadhu, endhuku nik intha addict ayyanoo. We are not by blood kani adhi eppudu antha important annipinchaley kani nitho time spend cheyalekapothunna anni undhi. Anyways Once a brother always a brother  u became a family to me 💖 and nothing is more important than you. Nobody can replace u how hard the situation changes.Lastly Enjoy your day. Health  Jagratta. Once again happy birthday.
+                                    From,
+                                  Your Sister kadhu😔Well-wisher.";
+            document.getElementById("typewriter-text").innerHTML = "";
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    document.getElementById("typewriter-text").innerHTML += text.charAt(i++);
+                    setTimeout(type, 100);
+                }
+            }
+            type();
+        }
+
+        function closeLetter() {
+            clearInterval(pinkBlast);
+            document.getElementById('letter-page').classList.add('hidden');
+            document.getElementById('birthday-main').classList.remove('hidden');
+            triggerMultiColorBlast();
+        }
+
+        let timeLeft = 5;
+        const timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('seconds').innerText = timeLeft;
+            if (timeLeft <= 0) { clearInterval(timer); document.getElementById('timer-container').classList.add('hidden'); document.getElementById('password-container').classList.remove('hidden'); }
+        }, 1000);
+
+        function showCelebration() {
+            document.getElementById('cake-container').classList.add('hidden');
+            document.getElementById('celebration-container').classList.remove('hidden');
+            const vid = document.getElementById('celeVideo');
+            vid.play();
+            vid.onended = () => { 
+                document.getElementById('celebration-container').classList.add('hidden'); 
+                document.getElementById('birthday-main').classList.remove('hidden'); 
+                triggerMultiColorBlast();
+            };
+        }
+
+        function moveNo() { const btn = document.getElementById('noBtn'); btn.style.top = Math.random() * 80 + '%'; btn.style.left = Math.random() * 80 + '%'; }
+    </script>
+</body>
+</html>
